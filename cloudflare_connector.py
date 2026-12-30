@@ -16,7 +16,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # Usage of the consts file is recommended
-from cloudflare_consts import *
+import cloudflare_consts as consts
 
 
 class RetVal(tuple):
@@ -60,23 +60,23 @@ class CloudflareConnector(BaseConnector):
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = CLOUDFLARE_ERR_CODE_MSG
+                    error_code = consts.CLOUDFLARE_ERR_CODE_MSG
                     error_msg = e.args[0]
             else:
-                error_code = CLOUDFLARE_ERR_CODE_MSG
-                error_msg = CLOUDFLARE_ERR_MSG_UNAVAILABLE
+                error_code = consts.CLOUDFLARE_ERR_CODE_MSG
+                error_msg = consts.CLOUDFLARE_ERR_MSG_UNAVAILABLE
         except:
-            error_code = CLOUDFLARE_ERR_CODE_MSG
-            error_msg = CLOUDFLARE_ERR_MSG_UNAVAILABLE
+            error_code = consts.CLOUDFLARE_ERR_CODE_MSG
+            error_msg = consts.CLOUDFLARE_ERR_MSG_UNAVAILABLE
 
         try:
-            if error_code in CLOUDFLARE_ERR_CODE_MSG:
+            if error_code in consts.CLOUDFLARE_ERR_CODE_MSG:
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except:
             self.debug_print("Error occurred while parsing the error message")
-            error_text = CLOUDFLARE_PARSE_ERR_MSG
+            error_text = consts.CLOUDFLARE_PARSE_ERR_MSG
 
         return error_text
 
@@ -195,7 +195,7 @@ class CloudflareConnector(BaseConnector):
         self.save_progress("Connecting to endpoint")
         # make rest call
         ret_val, response = self._make_rest_call(
-            CLOUDFLARE_ZONES_ENDPOINT, action_result, params=None, headers=self._headers
+            consts.CLOUDFLARE_ZONES_ENDPOINT, action_result, params=None, headers=self._headers
         )
 
         if phantom.is_fail(ret_val):
@@ -213,7 +213,10 @@ class CloudflareConnector(BaseConnector):
         parameters = {"name": zone_name}
 
         ret_val, response = self._make_rest_call(
-            CLOUDFLARE_ZONES_ENDPOINT, action_result, params=parameters, headers=self._headers
+            consts.CLOUDFLARE_ZONES_ENDPOINT,
+            action_result,
+            params=parameters,
+            headers=self._headers,
         )
 
         if phantom.is_fail(ret_val):
@@ -229,7 +232,10 @@ class CloudflareConnector(BaseConnector):
             return RetVal(action_result.set_status(phantom.APP_SUCCESS, msg), zone_id)
         except:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, CLOUDFLARE_PARSE_RESPONSE_ERR_MSG), None
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.CLOUDFLARE_PARSE_RESPONSE_ERR_MSG
+                ),
+                None,
             )
 
     def _update_fw_rule(self, action_result, zone_id, payload):
@@ -239,7 +245,7 @@ class CloudflareConnector(BaseConnector):
         self.save_progress(f"Updating Firewall Rule {fw_rule_id}")
 
         ret_val, response = self._make_rest_call(
-            CLOUDFLARE_FWRULE_ENDPOINT.format(zone_id=zone_id),
+            consts.CLOUDFLARE_FWRULE_ENDPOINT.format(zone_id=zone_id),
             action_result,
             method="put",
             data=json.dumps([payload]),
@@ -261,7 +267,7 @@ class CloudflareConnector(BaseConnector):
 
         # Create a filter matching that ip / user-agent / other
         ret_val, response = self._make_rest_call(
-            CLOUDFLARE_FILTERS_ENDPOINT.format(zone_id=zone_id),
+            consts.CLOUDFLARE_FILTERS_ENDPOINT.format(zone_id=zone_id),
             action_result,
             method="post",
             data=json.dumps(payload),
@@ -276,7 +282,7 @@ class CloudflareConnector(BaseConnector):
                         None,
                     )
 
-                if err["code"] != CLOUDFLARE_DUPLICATES_ERRCODE:
+                if err["code"] != consts.CLOUDFLARE_DUPLICATES_ERRCODE:
                     return RetVal(
                         action_result.set_status(phantom.APP_ERROR, action_result.get_message()),
                         None,
@@ -292,7 +298,10 @@ class CloudflareConnector(BaseConnector):
                 return RetVal(action_result.set_status(phantom.APP_SUCCESS, msg), filter_id)
         except:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, CLOUDFLARE_PARSE_RESPONSE_ERR_MSG), None
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.CLOUDFLARE_PARSE_RESPONSE_ERR_MSG
+                ),
+                None,
             )
 
     def _handle_block_ip(self, param):
@@ -315,7 +324,7 @@ class CloudflareConnector(BaseConnector):
         self.save_progress(action_result.get_message())
         zid = response
 
-        payload = [{"expression": CLOUDFLARE_FILTER_RULE_IP.format(ip=ip)}]
+        payload = [{"expression": consts.CLOUDFLARE_FILTER_RULE_IP.format(ip=ip)}]
 
         # Create a filter matching that ip
         ret_val, response = self._create_filter(action_result, zid, payload)
@@ -337,7 +346,7 @@ class CloudflareConnector(BaseConnector):
         }
 
         ret_val, response = self._make_rest_call(
-            CLOUDFLARE_FWRULE_ENDPOINT.format(zone_id=zid),
+            consts.CLOUDFLARE_FWRULE_ENDPOINT.format(zone_id=zid),
             action_result,
             method="post",
             data=json.dumps([payload]),
@@ -350,7 +359,7 @@ class CloudflareConnector(BaseConnector):
                     self.save_progress(action_result.get_message())
                     return action_result.get_status()
 
-                if err["code"] != CLOUDFLARE_DUPLICATES_ERRCODE:
+                if err["code"] != consts.CLOUDFLARE_DUPLICATES_ERRCODE:
                     self.save_progress(action_result.get_message())
                     return action_result.get_status()
 
@@ -374,7 +383,9 @@ class CloudflareConnector(BaseConnector):
                 self.save_progress(f"Successfully created firewall rule {rule_id}")
                 return action_result.set_status(phantom.APP_SUCCESS)
         except:
-            return action_result.set_status(phantom.APP_ERROR, CLOUDFLARE_PARSE_RESPONSE_ERR_MSG)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.CLOUDFLARE_PARSE_RESPONSE_ERR_MSG
+            )
 
     def _handle_update_rule(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -388,10 +399,10 @@ class CloudflareConnector(BaseConnector):
         action = param["action"]
 
         # Safety check on action parameter
-        if action not in CLOUDFLARE_VALID_ACTIONS.keys():
+        if action not in consts.CLOUDFLARE_VALID_ACTIONS.keys():
             return action_result.set_status(
                 phantom.APP_ERROR,
-                status_message=CLOUDFLARE_INVALID_ACTION_ERR.format(action=action),
+                status_message=consts.CLOUDFLARE_INVALID_ACTION_ERR.format(action=action),
             )
 
         # Get Zone Identifier from Zone (Domain) Name
@@ -407,7 +418,7 @@ class CloudflareConnector(BaseConnector):
 
         # Get individual firewall rule
         ret_val, response = self._make_rest_call(
-            CLOUDFLARE_FWRULE_ENDPOINT.format(zone_id=zid),
+            consts.CLOUDFLARE_FWRULE_ENDPOINT.format(zone_id=zid),
             action_result,
             params=parameters,
             headers=self._headers,
@@ -421,9 +432,11 @@ class CloudflareConnector(BaseConnector):
         try:
             payload = response["result"][0]
         except:
-            return action_result.set_status(phantom.APP_ERROR, CLOUDFLARE_PARSE_RESPONSE_ERR_MSG)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.CLOUDFLARE_PARSE_RESPONSE_ERR_MSG
+            )
         # payload['action'] = 'block'
-        payload["paused"] = CLOUDFLARE_VALID_ACTIONS[action]
+        payload["paused"] = consts.CLOUDFLARE_VALID_ACTIONS[action]
 
         # Enable / disable rule depending on action value
         # No need to change action itself.
@@ -462,7 +475,7 @@ class CloudflareConnector(BaseConnector):
         self.save_progress(action_result.get_message())
         zid = response
 
-        payload = [{"expression": CLOUDFLARE_FILTER_RULE_UA.format(ua=user_agent)}]
+        payload = [{"expression": consts.CLOUDFLARE_FILTER_RULE_UA.format(ua=user_agent)}]
 
         # Create a filter matching that user-agent
         ret_val, response = self._create_filter(action_result, zid, payload)
@@ -484,7 +497,7 @@ class CloudflareConnector(BaseConnector):
         }
 
         ret_val, response = self._make_rest_call(
-            CLOUDFLARE_FWRULE_ENDPOINT.format(zone_id=zid),
+            consts.CLOUDFLARE_FWRULE_ENDPOINT.format(zone_id=zid),
             action_result,
             method="post",
             data=json.dumps([payload]),
@@ -497,7 +510,7 @@ class CloudflareConnector(BaseConnector):
                     self.save_progress(action_result.get_message())
                     return action_result.get_status()
 
-                if err["code"] != CLOUDFLARE_DUPLICATES_ERRCODE:
+                if err["code"] != consts.CLOUDFLARE_DUPLICATES_ERRCODE:
                     self.save_progress(action_result.get_message())
                     return action_result.get_status()
 
@@ -521,7 +534,9 @@ class CloudflareConnector(BaseConnector):
                 self.save_progress(f"Successfully created firewall rule {rule_id}")
                 return action_result.set_status(phantom.APP_SUCCESS)
         except:
-            return action_result.set_status(phantom.APP_ERROR, CLOUDFLARE_PARSE_RESPONSE_ERR_MSG)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.CLOUDFLARE_PARSE_RESPONSE_ERR_MSG
+            )
 
     def handle_action(self, param):
         ret_val = phantom.APP_SUCCESS
