@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 1.0.0 <br>
 Product Vendor: Cloudflare <br>
 Product Name: Cloudflare <br>
-Minimum Product Version: 4.9.39220
+Minimum Product Version: 7.0.0
 
 This app integrates with Cloudflare Firewall to support containment and investigative actions
 
