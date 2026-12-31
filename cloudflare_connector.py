@@ -399,7 +399,7 @@ class CloudflareConnector(BaseConnector):
         action = param["action"]
 
         # Safety check on action parameter
-        if action not in consts.CLOUDFLARE_VALID_ACTIONS.keys():
+        if action not in consts.CLOUDFLARE_VALID_ACTIONS:
             return action_result.set_status(
                 phantom.APP_ERROR,
                 status_message=consts.CLOUDFLARE_INVALID_ACTION_ERR.format(action=action),
