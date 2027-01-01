@@ -65,7 +65,7 @@ class CloudflareConnector(BaseConnector):
             else:
                 error_code = consts.CLOUDFLARE_ERR_CODE_MSG
                 error_msg = consts.CLOUDFLARE_ERR_MSG_UNAVAILABLE
-        except:
+        except BaseException:
             error_code = consts.CLOUDFLARE_ERR_CODE_MSG
             error_msg = consts.CLOUDFLARE_ERR_MSG_UNAVAILABLE
 
@@ -74,7 +74,7 @@ class CloudflareConnector(BaseConnector):
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
-        except:
+        except BaseException:
             self.debug_print("Error occurred while parsing the error message")
             error_text = consts.CLOUDFLARE_PARSE_ERR_MSG
 
@@ -92,7 +92,7 @@ class CloudflareConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
@@ -230,7 +230,7 @@ class CloudflareConnector(BaseConnector):
             zone_id = result["id"]
             msg = f"Successfully retrieved zone id '{zone_id}' from domain '{zone_name}'"
             return RetVal(action_result.set_status(phantom.APP_SUCCESS, msg), zone_id)
-        except:
+        except BaseException:
             return RetVal(
                 action_result.set_status(
                     phantom.APP_ERROR, consts.CLOUDFLARE_PARSE_RESPONSE_ERR_MSG
@@ -296,7 +296,7 @@ class CloudflareConnector(BaseConnector):
                 filter_id = result["id"]
                 msg = f"Successfully created filter {filter_id}"
                 return RetVal(action_result.set_status(phantom.APP_SUCCESS, msg), filter_id)
-        except:
+        except BaseException:
             return RetVal(
                 action_result.set_status(
                     phantom.APP_ERROR, consts.CLOUDFLARE_PARSE_RESPONSE_ERR_MSG
@@ -382,7 +382,7 @@ class CloudflareConnector(BaseConnector):
                 rule_id = result["id"]
                 self.save_progress(f"Successfully created firewall rule {rule_id}")
                 return action_result.set_status(phantom.APP_SUCCESS)
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR, consts.CLOUDFLARE_PARSE_RESPONSE_ERR_MSG
             )
@@ -431,7 +431,7 @@ class CloudflareConnector(BaseConnector):
         # Edit returned fw rule (assuming unique)
         try:
             payload = response["result"][0]
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR, consts.CLOUDFLARE_PARSE_RESPONSE_ERR_MSG
             )
@@ -533,7 +533,7 @@ class CloudflareConnector(BaseConnector):
                 rule_id = result["id"]
                 self.save_progress(f"Successfully created firewall rule {rule_id}")
                 return action_result.set_status(phantom.APP_SUCCESS)
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR, consts.CLOUDFLARE_PARSE_RESPONSE_ERR_MSG
             )
