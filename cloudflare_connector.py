@@ -1,4 +1,4 @@
-# File: cloudflare_connector.py
+# This source file is cloudflare_connector.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #
@@ -435,7 +435,6 @@ class CloudflareConnector(BaseConnector):
             return action_result.set_status(
                 phantom.APP_ERROR, consts.CLOUDFLARE_PARSE_RESPONSE_ERR_MSG
             )
-        # payload['action'] = 'block'
         payload["paused"] = consts.CLOUDFLARE_VALID_ACTIONS[action]
 
         # Enable / disable rule depending on action value
